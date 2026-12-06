@@ -1,41 +1,10 @@
-# URL <- "https://lotus.naturalproducts.net/api/search/simple?query=Vitis%20vinifera"
-#
-# knsckCompounds <- request(URL) |>
-#   req_perform() |>
-#   resp_body_json()
-#
-#
-# lotusCompounds <- knsckCompounds |>
-#   _$naturalProducts |>
-#   purrr::map(~ purrr::keep(.x, ~ .x == "id"))
-#
-#
-# eh <- do.call(rbind.data.frame, lotusCompounds)
-#
-# property <- "id"
-#
-# eh <- purrr::map_dfr(lotusCompounds, function(myBigList) {
-#
-#   tibble::tibble(!!property := unlist(myBigList[[property]][1])[1] %||% NA)
-#
-# })
-#
-#
-# properties <- c("lotus_id", "traditional_name", "molecular_formula", "molecular_weight")
-#
-# finalCompoundList <- as.data.frame(do.call(cbind,
-#                                            lapply(properties,
-#                                                   function(prop) .getKeggProperties(lotusCompounds, prop)))) |>
-#   na.omit() |>
-#   mutate(exact_mass = MetaboCoreUtils::calculateMass(molecular_formula))
-
 #' Extracts compounds from Lotus DB
 #'
 #' @param taxon Name of the taxon, e.g. "Vitis" or "Vitis vinifera".
 #'   Case-insensitive.
 #' @param rank Taxonomic rank of `taxon`: one of "genus" (default), "species"
 #'   or "family".
-#' @importFrom data.table as.data.table :=
+#' @importFrom data.table as.data.table := setnames setcolorder
 #' @importFrom WikidataQueryServiceR query_wikidata
 #' @importFrom MetaboCoreUtils calculateMass
 #' @importFrom stats na.omit
@@ -66,8 +35,8 @@
                             pathways = NA),
                         by = .(formula, mono)]
 
-  setnames(outputFinal, c("names", "taxa", "formula", "mono"), c("NAME", "ORGANISM", "FORMULA", "EXACT_MASS"))
-  setcolorder(outputFinal, c("ENTRY", "NAME", "CID", "SNPSCKID", "FORMULA", "EXACT_MASS", "BRITE", "pathways", "ORGANISM"))
+  data.table::setnames(outputFinal, c("names", "taxa", "formula", "mono"), c("NAME", "ORGANISM", "FORMULA", "EXACT_MASS"))
+  data.table::setcolorder(outputFinal, c("ENTRY", "NAME", "CID", "SNPSCKID", "FORMULA", "EXACT_MASS", "BRITE", "pathways", "ORGANISM"))
 
 
   return(outputFinal)

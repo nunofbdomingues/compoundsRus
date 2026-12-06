@@ -14,7 +14,9 @@ importFrom(WikidataQueryServiceR,query_wikidata)
 importFrom(data.table,
   ":=",
   as.data.table,
-  rbindlist
+  rbindlist,
+  setcolorder,
+  setnames
 )
 importFrom(dplyr,
   arrange,

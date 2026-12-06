@@ -31,8 +31,6 @@ queried.}
 
 \item{lotusRank}{Taxonomic rank of \code{lotusTaxon}: one of \code{"genus"} (default),
 \code{"species"} or \code{"family"}. Ignored if \code{lotusTaxon} is \code{NULL}.}
-
-\item{lotus}{If \code{TRUE}, attemps to include data from \href{https://lotus.naturalproducts.net}{LOTUS}}
 }
 \value{
 A \code{data.frame} containing, for each compound:

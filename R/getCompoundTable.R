@@ -18,7 +18,6 @@
 #'   * `db = "PubChem"`: Extract compounds from [PubChem](https://pubchem.ncbi.nlm.nih.gov) database.
 #' @param complete If `TRUE`, tries to include compound data
 #' from [KNApSAcK](https://www.knapsackfamily.com/KNApSAcK/).
-#' @param lotus If `TRUE`, attemps to include data from [LOTUS](https://lotus.naturalproducts.net)
 #' @param lotusTaxon Name of the taxon used to query
 #'   [LOTUS](https://lotus.naturalproducts.net), e.g. `"Vitis"` or
 #'   `"Vitis vinifera"` (case-insensitive). If `NULL` (default), LOTUS is not
