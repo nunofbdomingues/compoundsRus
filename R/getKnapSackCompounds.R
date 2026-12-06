@@ -18,7 +18,7 @@
 
   tryCatch(
     expr = {
-      knsckCompounds <<- request(URL) |>
+      knsckCompounds <- request(URL) |>
         req_perform() |>
         resp_body_html() |>
         html_element("table") |>

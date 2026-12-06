@@ -1,12 +1,14 @@
 Package: compoundsRus
 Type: Package
 Title: Create compound databases for annotation of metabolites
-Version: 0.7.0
+Version: 0.8.0
 Authors@R: person("Nuno", "Domingues", email = "nunodomingues44@gmail.com",
   role = c("aut", "cre"))
 Description: R package to create compounds' databases organism-specifics. 
     These databases may be used as a reference for annotation of peaks from
-    mass spectometry data. It uses KEGG and PubChem to extract data.
+    mass spectometry data. Its starting point is KEGG, allowing users to
+    use PubChem for faster extraction, or KNApSAcK and Lotus (Wikidata)
+    for enhancing the number of compounds included.
 License: MIT + file LICENSE
 Imports:
     dplyr (>= 1.1.4),
@@ -16,10 +18,13 @@ Imports:
     rvest (>= 1.0.4),
     purrr (>= 1.0.4),
     httr2 (>= 1.1.1),
-    stringr (>= 1.5.1)
+    stringr (>= 1.5.1),
+    WikidataQueryServiceR (>= 1.0.0),
+    MetaboCoreUtils (>= 1.12.0),
+    data.table (>= 1.18.4)
 Encoding: UTF-8
 LazyData: true
-RoxygenNote: 7.3.2
 Roxygen: list(markdown = TRUE)
 Depends: 
     R (>= 4.1.0)
+Config/roxygen2/version: 8.1.0

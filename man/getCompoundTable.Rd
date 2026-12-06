@@ -4,7 +4,13 @@
 \alias{getCompoundTable}
 \title{Creates the compound database for a specific organism, from PubChem or KEGG, as specified by the user}
 \usage{
-getCompoundTable(orgCode, db, complete = FALSE)
+getCompoundTable(
+  orgCode,
+  db,
+  complete = FALSE,
+  lotusTaxon = NULL,
+  lotusRank = c("genus", "species", "family")
+)
 }
 \arguments{
 \item{orgCode}{KEGG ID for the organism of interest. See \code{\link[=whichOrganisms]{whichOrganisms()}} for a list of available organisms.}
@@ -17,6 +23,16 @@ getCompoundTable(orgCode, db, complete = FALSE)
 
 \item{complete}{If \code{TRUE}, tries to include compound data
 from \href{https://www.knapsackfamily.com/KNApSAcK/}{KNApSAcK}.}
+
+\item{lotusTaxon}{Name of the taxon used to query
+\href{https://lotus.naturalproducts.net}{LOTUS}, e.g. \code{"Vitis"} or
+\code{"Vitis vinifera"} (case-insensitive). If \code{NULL} (default), LOTUS is not
+queried.}
+
+\item{lotusRank}{Taxonomic rank of \code{lotusTaxon}: one of \code{"genus"} (default),
+\code{"species"} or \code{"family"}. Ignored if \code{lotusTaxon} is \code{NULL}.}
+
+\item{lotus}{If \code{TRUE}, attemps to include data from \href{https://lotus.naturalproducts.net}{LOTUS}}
 }
 \value{
 A \code{data.frame} containing, for each compound:
@@ -62,4 +78,10 @@ Research, 28(1), 27–30. \url{https://doi.org/10.1093/nar/28.1.27}
 Kim, S., Chen, J., Cheng, T., Gindulyte, A., He, J., He, S., Li, Q., Shoemaker, B. A.,
 Thiessen, P. A., Yu, B., Zaslavsky, L., Zhang, J., & Bolton, E. E. (2025). PubChem 2025 update.
 Nucleic Acids Research, 53(D1), D1516–D1525. \url{https://doi.org/10.1093/nar/gkae1059}
+
+Rutz, A., Sorokina, M., Galgonek, J., Mietchen, D., Willighagen, E., Gaudry, A.,
+Graham, J. G., Stephan, R., Page, R., Vondrášek, J., Steinbeck, C., Pauli, G. F.,
+Wolfender, J.-L., Bisson, J., & Allard, P.-M. (2022). The LOTUS initiative for
+open knowledge management in natural products research. eLife, 11, e70780.
+\url{https://doi.org/10.7554/eLife.70780}
 }

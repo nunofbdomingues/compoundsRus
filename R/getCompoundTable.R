@@ -18,6 +18,13 @@
 #'   * `db = "PubChem"`: Extract compounds from [PubChem](https://pubchem.ncbi.nlm.nih.gov) database.
 #' @param complete If `TRUE`, tries to include compound data
 #' from [KNApSAcK](https://www.knapsackfamily.com/KNApSAcK/).
+#' @param lotus If `TRUE`, attemps to include data from [LOTUS](https://lotus.naturalproducts.net)
+#' @param lotusTaxon Name of the taxon used to query
+#'   [LOTUS](https://lotus.naturalproducts.net), e.g. `"Vitis"` or
+#'   `"Vitis vinifera"` (case-insensitive). If `NULL` (default), LOTUS is not
+#'   queried.
+#' @param lotusRank Taxonomic rank of `lotusTaxon`: one of `"genus"` (default),
+#'   `"species"` or `"family"`. Ignored if `lotusTaxon` is `NULL`.
 #' @returns A `data.frame` containing, for each compound:
 #'   * the KEGG identifier;
 #'   * KNApSAcK identifier (when `complete = TRUE`);
@@ -36,6 +43,7 @@
 #' @importFrom purrr discard
 #' @importFrom stats na.omit
 #' @importFrom dplyr mutate
+#' @importFrom data.table rbindlist
 #' @references Afendi, F. M., Okada, T., Yamazaki, M., Hirai-Morita, A., Nakamura, Y., Nakamura, K., Ikeda, S.,
 #' Takahashi, H., Altaf-Ul-Amin, Md., Darusman, L. K., Saito, K., & Kanaya, S. (2012). KNApSAcK
 #' Family Databases: Integrated Metabolite–Plant Species Databases for Multifaceted Plant Research.
@@ -48,8 +56,15 @@
 #' Thiessen, P. A., Yu, B., Zaslavsky, L., Zhang, J., & Bolton, E. E. (2025). PubChem 2025 update.
 #' Nucleic Acids Research, 53(D1), D1516–D1525. [https://doi.org/10.1093/nar/gkae1059](https://doi.org/10.1093/nar/gkae1059)
 #'
+#' Rutz, A., Sorokina, M., Galgonek, J., Mietchen, D., Willighagen, E., Gaudry, A.,
+#' Graham, J. G., Stephan, R., Page, R., Vondrášek, J., Steinbeck, C., Pauli, G. F.,
+#' Wolfender, J.-L., Bisson, J., & Allard, P.-M. (2022). The LOTUS initiative for
+#' open knowledge management in natural products research. eLife, 11, e70780.
+#' [https://doi.org/10.7554/eLife.70780](https://doi.org/10.7554/eLife.70780)
+#'
 #' @export
-getCompoundTable <- function(orgCode, db, complete = FALSE) {
+getCompoundTable <- function(orgCode, db, complete = FALSE, lotusTaxon = NULL,
+                             lotusRank = c("genus", "species", "family")) {
 
   ourPathwaysID <- KEGGREST::keggList("pathway", orgCode)
 
@@ -84,7 +99,9 @@ getCompoundTable <- function(orgCode, db, complete = FALSE) {
 
   CompoundsPathways.df <- .getCompoundPathways(pathwayInfo)
 
-  finalCompoundDB <- base::merge(finalCompoundList, CompoundsPathways.df, by.x = "ENTRY", by.y = "Compound")
+  finalCompoundDB <- base::merge(finalCompoundList, CompoundsPathways.df, by.x = "ENTRY", by.y = "Compound") |>
+    dplyr::mutate(SNPSCKID = NA, .after = CID) |>
+    dplyr::mutate(ORGANISM = "Species")
 
   if(complete) {
     species <- .getKeyword(orgCode = orgCode)
@@ -98,11 +115,15 @@ getCompoundTable <- function(orgCode, db, complete = FALSE) {
 
     if(!is.null(compoundsKnpSck)) {
       finalCompoundDB <- finalCompoundDB |>
-        dplyr::mutate(SNPSCKID = NA, .after = CID) |>
-        dplyr::mutate(ORGANISM = "Species") |>
         rbind(compoundsKnpSck)
     }
 
+  }
+
+  if(!is.null(lotusTaxon)) {
+    lotusRank <- match.arg(lotusRank)
+    lotusDB <- .getLotusCompounds(lotusTaxon, lotusRank)
+    finalCompoundDB <- data.table::rbindlist(list(finalCompoundDB, lotusDB), use.names = TRUE, fill = TRUE)
   }
 
   return(finalCompoundDB)
